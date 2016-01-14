@@ -69,3 +69,69 @@ Also I am not sure we will use fatjars or dist. Or run with vertx command line.
 
 For now, we are doing this.
 
+Notice that the main app is `io.vertx.core.Launcher`. 
+Also notice that our Verticle is called `com.github.vertx.node.example.HelloWorldVerticle`.
+This will change in a later branch.
+
+#### HelloWorldVerticle
+```java
+package com.github.vertx.node.example;
+
+import io.vertx.core.AbstractVerticle;
+
+public class HelloWorldVerticle extends AbstractVerticle {
+
+    @Override
+    public void start() {
+        vertx.createHttpServer().requestHandler(req -> req.response().end("Hello World!")).listen(8080);
+    }
+}
+
+
+```
+
+To build the shadow jar / fat jar do this.
+
+#### Build the fat jar
+```sh
+$ ./gradlew shadowJar
+
+```
+
+To run the verticle do this:
+
+#### Run the verticle
+```sh
+$ #FIND The JAR
+$ find . -name "*fat.jar"
+./build/libs/vertx-node-ec2-eventbus-example-1.0-SNAPSHOT-fat.jar
+
+$ # Run the jar
+$ java -jar ./build/libs/vertx-node-ec2-eventbus-example-1.0-SNAPSHOT-fat.jar
+```
+
+####Files so far.
+
+```
+
+├── build.gradle
+├── gradle
+│   └── wrapper
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+├── gradlew
+├── settings.gradle
+├── src
+    ├── main
+    │   └── java
+    │       └── com
+    │           └── github
+    │               └── vertx
+    │                   └── node
+    │                       └── example
+    │                           └── HelloWorldVerticle.java
+    └── test
+        └── java
+
+```
+
