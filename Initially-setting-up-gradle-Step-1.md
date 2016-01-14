@@ -111,7 +111,6 @@ $ java -jar ./build/libs/vertx-node-ec2-eventbus-example-1.0-SNAPSHOT-fat.jar
 ```
 
 ####Files so far.
-
 ```
 
 ├── build.gradle
@@ -135,3 +134,5 @@ $ java -jar ./build/libs/vertx-node-ec2-eventbus-example-1.0-SNAPSHOT-fat.jar
 
 ```
 
+
+You can see this in this [branch](https://github.com/RichardHightower/vertx-node-ec2-eventbus-example/tree/hello-world).
