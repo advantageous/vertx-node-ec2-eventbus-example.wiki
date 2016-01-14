@@ -136,3 +136,11 @@ $ java -jar ./build/libs/vertx-node-ec2-eventbus-example-1.0-SNAPSHOT-fat.jar
 
 
 You can see this in this [branch](https://github.com/RichardHightower/vertx-node-ec2-eventbus-example/tree/hello-world).
+
+After you run this example, you can see it in action as follows:
+
+#### Curl it
+```sh
+$ curl http://localhost:8080
+Hello World!
+```
