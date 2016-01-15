@@ -1,5 +1,5 @@
 
-# Purpose
+# Vert.x Node EventBus exampling using Kotlin which will be deployed on EC2 with Otto
 
 The purpose of this example is to show how to connect [Node](https://nodejs.org/en/) and [Vert.x](http://vertx.io/) 
 with the [Vert.x EventBus](http://vertx.io/docs/vertx-core/java/#event_bus) using the 
