@@ -84,3 +84,9 @@ http.request(options, callback).end();
 
 ```
 
+#### Adding dependency for vertx event bus
+```sh 
+$ npm install vertx3-eventbus-client  --save
+```
+
+
