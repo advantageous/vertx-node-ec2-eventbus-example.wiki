@@ -179,3 +179,5 @@ public class MainVerticle extends AbstractVerticle {
 
 ```
 
+We added logging to the gradle build file as well as a logback.xml file to the test resources.
+
