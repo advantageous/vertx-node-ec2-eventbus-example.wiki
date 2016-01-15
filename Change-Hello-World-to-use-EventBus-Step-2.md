@@ -183,3 +183,61 @@ public class MainVerticle extends AbstractVerticle {
 
 We added logging to the gradle build file as well as a logback.xml file to the test resources.
 
+In addition to adding logging, we changed the main verticle to ***MainVerticle*** from ***HelloWorldVerticle***.
+
+#### Updated gradle file
+```java
+
+
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.github.johnrengelman.shadow' version '1.2.2'
+    id 'idea'
+}
+
+group 'rickhigh'
+version '1.0-SNAPSHOT'
+
+
+idea {
+    project {
+        languageLevel = '1.8'
+    }
+}
+repositories {
+    mavenCentral()
+    maven {
+        url = 'http://oss.sonatype.org/content/repositories/snapshots/'
+    }
+    mavenLocal() /* Just in case we want to use local artifacts that we build locally. */
+}
+
+
+sourceCompatibility = '1.8'
+mainClassName = 'io.vertx.core.Launcher'
+
+dependencies {
+    compile "io.vertx:vertx-core:3.2.0"
+    compile 'ch.qos.logback:logback-core:1.1.3'
+    compile 'ch.qos.logback:logback-classic:1.1.3'
+    compile 'org.slf4j:slf4j-api:1.7.12'
+    testCompile group: 'junit', name: 'junit', version: '4.11'
+}
+
+/* used to create the fat jar files. */
+shadowJar {
+    classifier = 'fat'
+    manifest {
+        attributes 'Main-Verticle': 'com.github.vertx.node.example.MainVerticle'
+    }
+    mergeServiceFiles {
+        include 'META-INF/services/io.vertx.core.spi.VerticleFactory'
+    }
+}
+
+task wrapper(type: Wrapper) {
+    gradleVersion = '2.9'
+}
+
+```
