@@ -241,3 +241,17 @@ task wrapper(type: Wrapper) {
 }
 
 ```
+
+#### Notice the main veritcle changed
+```java
+shadowJar {
+    classifier = 'fat'
+    manifest {
+        attributes 'Main-Verticle': 'com.github.vertx.node.example.MainVerticle'
+    }
+    mergeServiceFiles {
+        include 'META-INF/services/io.vertx.core.spi.VerticleFactory'
+    }
+}
+
+```
