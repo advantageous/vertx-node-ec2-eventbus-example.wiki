@@ -27,4 +27,60 @@ $ npm -v
 ```
 
 
+#### Init project
+```
+$ npm init
+```
+
+#### Install http
+```
+$ npm install http --save
+```
+
+#### package.json
+```javascript
+{
+  "name": "node-2-vertx",
+  "version": "1.0.0",
+  "description": "Call Vertx",
+  "main": "run.js",
+  "scripts": {
+    "test": "test"
+  },
+  "author": "Rick Hightower",
+  "license": "ISC",
+  "dependencies": {
+    "http": "0.0.0"
+  }
+}
+```
+
+#### Call vertx service via HTTP
+```javascript
+var http = require('http');
+
+var options = {
+  host: 'localhost',
+  path: '/hello',
+  port: 8080
+};
+
+callback = function(response) {
+  var str = '';
+
+  //another chunk of data has been received, so append it to `str`
+  response.on('data', function (chunk) {
+    str += chunk;
+  });
+
+  //the whole response has been received, so we just print it out here
+  response.on('end', function () {
+    console.log("FROM SERVER " + str);
+  });
+}
+
+http.request(options, callback).end();
+
+
+```
 
