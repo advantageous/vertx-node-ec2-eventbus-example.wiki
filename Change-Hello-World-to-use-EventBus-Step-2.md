@@ -4,6 +4,8 @@ The first verticle is an HTTP verticle and it will send a Message on the Vert.x 
 Now we are going to change things up a bit. 
 We will have a main verticle called ***MainVerticle*** which will start up two verticles, namely, ***HelloWorldVerticle*** and ***WebVerticle***. 
 
+You can find the source for this in this [branch](https://github.com/RichardHightower/vertx-node-ec2-eventbus-example/tree/hello-world-event-bus-step2).
+
 We also setup logging. 
 
 One of the biggest mistakes is not logging errors in an async program.
