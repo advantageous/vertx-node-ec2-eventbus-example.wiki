@@ -84,9 +84,12 @@ http.request(options, callback).end();
 
 ```
 
+Use the event bus from this NPM module [vertx3 NPM module](https://www.npmjs.com/package/vertx3-eventbus-client).
+
 #### Adding dependency for vertx event bus
 ```sh 
 $ npm install vertx3-eventbus-client  --save
+$ npm install sockjs-client  --save
 ```
 
 
