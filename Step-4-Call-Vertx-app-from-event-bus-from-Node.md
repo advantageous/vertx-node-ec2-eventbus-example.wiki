@@ -1,5 +1,7 @@
 #### Install node
 
+If you don't have node setup, then now is a good time.
+
 ```sh
 $ brew install node
 
@@ -23,8 +25,12 @@ v5.3.0
 $ node -v
 
 $ npm -v
-3.3.12
+
 ```
+You should see later versions of both projects.
+
+Create a project folder and navigate to it. 
+We put all node files in `{root_project}/node` and we put all vertx files in `{root_project}/vertx`.
 
 
 #### Init project
@@ -47,13 +53,15 @@ $ npm install http --save
   "scripts": {
     "test": "test"
   },
-  "author": "Rick Hightower",
+  "author": "Rick Hightower, Geoff Chandler",
   "license": "ISC",
   "dependencies": {
     "http": "0.0.0"
   }
 }
 ```
+
+Just to see if we have everything setup.
 
 #### Call vertx service via HTTP
 ```javascript
@@ -84,7 +92,7 @@ http.request(options, callback).end();
 
 ```
 
-Use the event bus from this NPM module [vertx3 NPM module](https://www.npmjs.com/package/vertx3-eventbus-client).
+Next up, Let's use the event bus from this NPM module [vertx3 NPM module](https://www.npmjs.com/package/vertx3-eventbus-client).
 
 #### Adding dependency for vertx event bus
 ```sh 
@@ -92,5 +100,129 @@ $ npm install vertx3-eventbus-client  --save
 $ npm install sockjs-client  --save
 ```
 
-http://vertx.io/docs/vertx-web/java/
+Let's review the Java code which calls the bus and let's look at the code to install the vertx bridge.
+First we need to install [vertx-web support](http://vertx.io/docs/vertx-web/java/), and then we need the SockJS bridge support. We will also install the TCP event bus bridge so we can call this microservice from not only 
+Node but other Vertx/Java microservices. 
+
+#### Gradle build script build.gradle
+```java
+dependencies {
+    compile "io.vertx:vertx-core:3.2.0"
+    ...
+    compile 'io.vertx:vertx-tcp-eventbus-bridge:3.2.0' // ** ADDED
+    compile 'io.vertx:vertx-web:3.2.0'                 //** ADDED
+    testCompile group: 'junit', name: 'junit', version: '4.11'
+}
+
+```
+
+Next we need to configure the event bus bridge. 
+We can do this in the WebVerticle as follows.
+
+#### WebVerticle.java configure event bus sockJS bridge
+```java
+package com.github.vertx.node.example;
+
+import io.vertx.core.AbstractVerticle;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.ext.web.Router;
+import io.vertx.ext.web.handler.sockjs.BridgeOptions;
+import io.vertx.ext.web.handler.sockjs.PermittedOptions;
+import io.vertx.ext.web.handler.sockjs.SockJSHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * This gets started by the MainVerticle.
+ * It configures the event bus bridge and install the REST routes.
+ */
+public class WebVerticle extends AbstractVerticle {
+
+    private final Logger logger = LoggerFactory.getLogger(WebVerticle.class);
+
+    @Override
+    public void start() {
+
+        /* Create vertx web router. */
+        final Router router = Router.router(vertx);
+
+
+        /* Install our original "REST" handler at the /hello/ uri. */
+        router.route("/hello/*").handler(event -> handleHttpRequestToHelloWorld(event.request()));
+
+
+        /* Allow Hello World service to be exposed to Node.js. */
+        final BridgeOptions options = new BridgeOptions()
+                .addInboundPermitted(
+                        new PermittedOptions().setAddress(Services.HELLO_WORLD.toString()));
+
+        /* Configure bridge at this HTTP/WebSocket URI. */
+        router.route("/eventbus/*").handler(SockJSHandler.create(vertx).bridge(options));
+
+        /* Install router into vertx. */
+        vertx.createHttpServer()
+                .requestHandler(router::accept)
+                .listen(8080);
+    }
+
+    /** This REST endpoint if for hello.
+     *  It invokes the hello world service via the event bus.
+     * @param httpRequest HTTP request from vertx.
+     */
+    private void handleHttpRequestToHelloWorld(final HttpServerRequest httpRequest) {
+
+        /* Invoke using the event bus. */
+        vertx.eventBus().send(Services.HELLO_WORLD.toString(),
+                HelloWorldOperations.SAY_HELLO_WORLD.toString(), response -> {
+
+           /* If the response was successful, this means we were able to execute the operation on
+              the HelloWorld service.
+              Pass the results to the http request's response.
+           */
+            if (response.succeeded()) {
+                /* Send the result to the http connection. */
+                logger.debug("Successfully invoked HelloWorld service {}", response.result().body());
+                httpRequest.response().end(response.result().body().toString());
+            } else {
+                logger.error("Can't send message to hello world service", response.cause());
+                //noinspection ThrowableResultOfMethodCallIgnored
+                httpRequest.response().setStatusCode(500).end(response.cause().getMessage());
+            }
+        });
+    }
+}
+
+```
+Notice that we had to add the event topic `new PermittedOptions().setAddress(Services.HELLO_WORLD.toString()` to expose it to the outside world (in this case the Node.js world).
+
+`HelloWorldService.kt` and `MainService.kt` stay the same. (Kotlin files). We will include them at the end with some extra comments. 
+Now we can change our node.js example to use the event bus bridge. 
+
+
+#### Change node to use event bus to call hello world service instead of REST
+```javascript
+
+var EventBus = require('vertx3-eventbus-client');
+var eventBus = new EventBus("http://localhost:8080/eventbus/");
+
+/** Don't call until the event bus is open. */
+function onopenEventBus() {
+
+      //Call using event bus.
+      eventBus.send("HELLO_WORLD",
+              "SAY_HELLO_WORLD", function(response, json) {
+              console.log(json.body);
+      });
+}
+
+/** Get notified of errors. */
+function onerrorEventBus(error) {
+  console.log("Problem calling event bus " + error)
+}
+
+
+eventBus.onopen = onopenEventBus;
+eventBus.onerror = onerrorEventBus;
+```
+
 
