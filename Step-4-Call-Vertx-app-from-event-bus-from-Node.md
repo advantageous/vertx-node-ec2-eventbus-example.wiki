@@ -99,6 +99,7 @@ Next up, Let's use the event bus from this NPM module [vertx3 NPM module](https:
 $ npm install vertx3-eventbus-client  --save
 $ npm install sockjs-client  --save
 ```
+This will add the dependencies to your package.json file in your node folder.
 
 Let's review the Java code which calls the bus and let's look at the code to install the vertx bridge.
 First we need to install [vertx-web support](http://vertx.io/docs/vertx-web/java/), and then we need the SockJS bridge support. We will also install the TCP event bus bridge so we can call this microservice from not only 
@@ -226,3 +227,117 @@ eventBus.onerror = onerrorEventBus;
 ```
 
 
+For completeness here is the Kotlin files up to this point:
+
+#### MainService.kt
+```java
+package com.github.vertx.node.example
+
+import io.vertx.core.AbstractVerticle
+import io.vertx.core.Vertx
+import org.slf4j.LoggerFactory
+import java.util.*
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.collections.forEach
+
+enum class Services {
+    HELLO_WORLD
+}
+
+public class MainVerticle : AbstractVerticle() {
+
+    private val logger = LoggerFactory.getLogger(MainVerticle::class.java)
+
+    override fun start() {
+
+        /** Count of services.  */
+        val serviceCount = AtomicInteger()
+
+        /** List of verticles that we are starting.  */
+        val verticles = Arrays.asList(HelloWorldVerticle(), WebVerticle())
+
+
+        verticles.forEach { verticle ->
+            vertx.deployVerticle(verticle) { deployResponse ->
+
+                if (deployResponse.failed()) {
+                    logger.error("Unable to deploy verticle ${verticle.javaClass.simpleName}",
+                            deployResponse.cause())
+                } else {
+                    logger.info("${verticle.javaClass.simpleName} deployed")
+                    serviceCount.incrementAndGet()
+                }
+            }
+        }
+
+        /** Wake up in five seconds and check to see if we are deployed if not complain.  */
+        vertx.setTimer(TimeUnit.SECONDS.toMillis(5)) { event ->
+
+            if (serviceCount.get() != verticles.size) {
+                logger.error("Main Verticle was unable to start child verticles")
+            } else {
+                logger.info("Start up successful")
+            }
+        }
+
+    }
+
+}
+
+fun main(args: Array<String>) {
+    val vertx = Vertx.vertx()
+    vertx.deployVerticle(MainVerticle())
+}
+
+```
+
+#### HelloWorldService.kt
+```java
+package com.github.vertx.node.example
+
+import io.vertx.core.AbstractVerticle
+import io.vertx.core.eventbus.Message
+import org.slf4j.LoggerFactory
+
+enum class HelloWorldOperations {
+
+    SAY_HELLO_WORLD
+}
+
+
+/** Hello World Verticle gets started by Main Verticle.
+ * Listens to the event bus.
+ */
+class HelloWorldVerticle : AbstractVerticle() {
+
+    private val logger = LoggerFactory.getLogger(HelloWorldVerticle::class.java)
+
+    override fun start() {
+        vertx.eventBus().consumer<Any>(Services.HELLO_WORLD.toString()) { message -> dispatchMessage(message) }
+    }
+
+    /**
+     * Handles message from the event bus.
+     */
+    private fun dispatchMessage(message: Message<Any>) {
+
+        try {
+            val operation = HelloWorldOperations.valueOf(message.body().toString())
+
+            /** Switch statement that handles various operations. */
+            when (operation) {
+                HelloWorldOperations.SAY_HELLO_WORLD -> message.reply("HELLO WORLD FROM KOTLIN")
+                else -> {
+                    logger.error("Unable to handle operation {}", operation)
+                    message.reply("Unsupported operation")
+                }
+            }
+        } catch (ex: Exception) {
+            logger.error("Unable to handle operation due to exception" + message.body(), ex)
+        }
+    }
+
+}
+
+```
