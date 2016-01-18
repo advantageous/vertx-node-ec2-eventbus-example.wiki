@@ -1,4 +1,4 @@
-You can find the steps for step 4 in this (branch)[https://github.com/advantageous/vertx-node-ec2-eventbus-example/tree/adding-node-vertx-bus].
+You can find the steps for step 4 in this [branch](https://github.com/advantageous/vertx-node-ec2-eventbus-example/tree/adding-node-vertx-bus).
 
 #### Install node
 
