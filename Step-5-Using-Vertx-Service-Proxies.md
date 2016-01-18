@@ -15,3 +15,9 @@ Supported languages:
 * [Kotlin support](https://github.com/cy6erGn0m/vertx3-lang-kotlin) 
 * More languages are listed [Vertx awesome](https://github.com/vert-x3/vertx-awesome)
 
+
+## Adding service proxy
+
+```java
+compile 'io.vertx:vertx-service-proxy:3.2.0'
+```
