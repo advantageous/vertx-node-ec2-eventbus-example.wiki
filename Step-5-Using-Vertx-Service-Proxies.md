@@ -128,6 +128,9 @@ public interface HelloWorldServiceInterface {
 
 ```
 
+Notice the `@ProxyGen` and `@VertxGen`, these are used to generated client code and server binding code for this interface. The `@ProxyClose` is used to denote that a call to this method will close the remote connection
+to the event bus. 
+
 The implementation is as follows:
 
 #### HelloWorldServiceInterface
@@ -156,7 +159,6 @@ public class HelloWorldServiceImpl implements HelloWorldServiceInterface {
 }
 
 ```
-
 At this point the service is really simple.  Refer to the [vert.x docs on service proxies](http://vertx.io/docs/vertx-service-proxy/) to see all of the supported types.
 
 #### HelloWorldServiceImpl.java implementation of our service
@@ -193,7 +195,7 @@ The class `HelloWorldServiceImpl` does not have a lot of boiler plate code that 
 Next we want to register and use the `HelloWorldService` as follows.
 
 
-#### Define an address WebVerticle.java
+#### Define an address - WebVerticle.java
 ```java
 ...
 public class WebVerticle extends AbstractVerticle {
@@ -205,7 +207,7 @@ public class WebVerticle extends AbstractVerticle {
 
 
 
-#### Create and register the implementation- WebVerticle.java
+#### Create and register the implementation - WebVerticle.java
 ```java
 ...
 public class WebVerticle extends AbstractVerticle {
@@ -223,11 +225,11 @@ public class WebVerticle extends AbstractVerticle {
 
 ```
 
+The call to `ProxyHelper.registerService` register this service implementation under the address `HELLO_WORLD_SERVICE`, i.e., `"hello.world"`.
 
 
 ####  Create the proxy interface - WebVerticle.java
 ```java
-
 ...
 public class WebVerticle extends AbstractVerticle {
     ...
@@ -241,11 +243,12 @@ public class WebVerticle extends AbstractVerticle {
 
 ```
 
+The above creates a proxy to the service. When you call methods on this proxy, it will put messages on the
+event bus that correspond to method calls on the `HelloWorldService`. 
 
 #### Register the new handler - WebVerticle.java
 ```java
-
-
+...
 public class WebVerticle extends AbstractVerticle {
    ...
 
@@ -254,9 +257,8 @@ public class WebVerticle extends AbstractVerticle {
         ...
 
         /* Register a new handler that uses the proxy. */
-        router.route("/hello-world/*").handler(event -> handleCallToHelloWorldProxy(event.request()));
-
-
+        router.route("/hello-world/*").handler(event -> 
+                 handleCallToHelloWorldProxy(event.request()));
 ```
 
 
@@ -279,6 +281,9 @@ public class WebVerticle extends AbstractVerticle {
 
 ```
 
+The above allows inbound and outbound communication with the HelloWorldService although at this point, 
+we are just implementing inbound. 
+
 #### Call the service proxy interface from the new handler - WebVerticle.java
 ```java
 ...
@@ -294,13 +299,16 @@ public class WebVerticle extends AbstractVerticle {
         /** Call the service proxy interface for Hello World. */
         helloWorldServiceInterface.hello(httpRequest.getParam("msg"), response -> {
             if (response.succeeded()) {
-                logger.debug("Successfully invoked HelloWorldService Proxy to service {}", response.result());
+                logger.debug("Successfully invoked HelloWorldService Proxy to service {}", 
+                             response.result());
                 httpRequest.response().end(response.result());
             } else {
 
-                logger.error("Can't send message to hello world service", response.cause());
+                logger.error("Can't send message to hello world service", 
+                             response.cause());
                 //noinspection ThrowableResultOfMethodCallIgnored
-                httpRequest.response().setStatusCode(500).end(response.cause().getMessage());
+                httpRequest.response().setStatusCode(500).end(
+                                             response.cause().getMessage());
             }
         });
     }
