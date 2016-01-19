@@ -131,7 +131,20 @@ public interface HelloWorldServiceInterface {
 Notice the `@ProxyGen` and `@VertxGen`, these are used to generated client code and server binding code for this interface. The `@ProxyClose` is used to denote that a call to this method will close the remote connection
 to the event bus. 
 
-The implementation is as follows:
+For the code generation to work you need a package-info.java as follows:
+
+#### package-info.java
+```java
+@ModuleGen(groupPackage = "com.github.vertx.node.example", name = "hello-module")
+package com.github.vertx.node.example;
+import io.vertx.codegen.annotations.ModuleGen;
+```
+
+The `@ModuleGen` annotation specifies group package and the name of the artifact. 
+
+Notice that we have to specify the module name and the group. 
+
+The implementation of the `HelloWorldService` is as follows:
 
 #### HelloWorldServiceInterface
 ```java
