@@ -52,7 +52,10 @@ sourceSets {
 
 
 #### Create new gradle task to generate Java proxy code to build.gradle
-task generateProxies(type: JavaCompile, group: 'build', description: 'Generates the Vertx proxies') {
+
+```java
+task generateProxies(type: JavaCompile, group: 'build', 
+             description: 'Generates the Vertx proxies') {
     source = sourceSets.main.java // input source set
     classpath = configurations.compile //+ configurations.vertx // add processor module to classpath
     // specify javac arguments
@@ -64,6 +67,7 @@ task generateProxies(type: JavaCompile, group: 'build', description: 'Generates 
     // specify output of generated code
     destinationDir = file("${projectDir}/src/generated/java")
 }
+```
 
 #### Update the compileJava built-in task to call generateProxies task in build.gradle
 ```java
