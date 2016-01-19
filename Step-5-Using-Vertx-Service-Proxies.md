@@ -1,4 +1,4 @@
-When you compose a vert.x application, you may want to divvy your applications into services. Using the event bus to do this, forces us to write tons of boilerplate code. In Vertx 3, you can instead use service proxies, which allow you to create code that looks more like a service and less like tons of callback registry with the event bus. This is the main reason they created Vertx service proxies so that you could easily create services that were invokable via the event bus that can be exposed to other JVM languages, Browsers or Node.js. You can read more about that in the [vert.x docs on service proxies](http://vertx.io/docs/vertx-service-proxy/).
+When you compose a vert.x application, you may want to divvy your applications into services. Using the event bus to do this, forces us to write tons of boilerplate code. In Vertx 3, you can instead use service proxies, which allow you to create code that looks more like a service and less like tons of callback registry with the event bus. This is the main reason they created Vertx service proxies so that you could easily create services that were invokable via the event bus that can be exposed to other JVM languages, ***browsers*** or ***node.js***. You can read more about that in the [vert.x docs on service proxies](http://vertx.io/docs/vertx-service-proxy/).
 
 
 With Verx Service proxies, you define a Java interface containing methods following the async pattern using Vertx `Handler` interface, and the common types which are listed on the home page of our wiki and in the vertx docs. 
@@ -77,7 +77,355 @@ compileJava{
 }
 ```
 
-In the java compile we added compilerArgs which will kick off the JS code generation. 
-The `generateProxies` creates the Java classes we need for the service proxy, and 
-the `compileJava` task generates the JavaScript we need for the browser and node.js. (I think.)
+In the `compileJava`, we added `compilerArgs` which will kick off the ***JavaScript*** code generation. 
+The `generateProxies` creates the ***Java*** source files that we need for the service proxy, and 
+the `compileJava` task generates the ***JavaScript*** that we need for the ***browser*** and ***node.js***. (I think.)
 
+#### HelloWorldServiceInterface.java The interface to our service.
+```java
+package com.github.vertx.node.example;
+
+
+import io.vertx.codegen.annotations.ProxyClose;
+import io.vertx.codegen.annotations.ProxyGen;
+import io.vertx.codegen.annotations.VertxGen;
+
+import io.vertx.core.AsyncResult;
+import io.vertx.core.Handler;
+import io.vertx.core.Vertx;
+import io.vertx.serviceproxy.ProxyHelper;
+
+@ProxyGen
+@VertxGen
+public interface HelloWorldServiceInterface {
+
+
+
+    /**
+     * Create a HelloWorldServiceInterface implementation.
+     * @param vertx vertx
+     * @return HelloWorldServiceInterface
+     */
+    static HelloWorldServiceInterface create(final Vertx vertx) {
+        return new HelloWorldServiceImpl();
+    }
+
+
+    static HelloWorldServiceInterface createProxy(final Vertx vertx,
+                                                  final String address) {
+        return ProxyHelper.createProxy(HelloWorldServiceInterface.class, vertx, address);
+
+    }
+
+    // Actual service operations here...
+    void hello(final String message,
+               final Handler<AsyncResult<String>> resultHandler);
+
+
+    @ProxyClose
+    void close();
+}
+
+```
+
+The implementation is as follows:
+
+#### HelloWorldServiceInterface
+```java
+
+package com.github.vertx.node.example;
+
+import io.vertx.core.AsyncResult;
+import io.vertx.core.Future;
+import io.vertx.core.Handler;
+
+
+public class HelloWorldServiceImpl implements HelloWorldServiceInterface {
+
+    @Override
+    public void hello(final String message, final Handler<AsyncResult<String>> resultHandler) {
+
+        resultHandler.handle(Future.succeededFuture("Hello World! " + message));
+
+    }
+
+    @Override
+    public void close() {
+
+    }
+}
+
+```
+
+At this point the service is really simple.  Refer to the [vert.x docs on service proxies](http://vertx.io/docs/vertx-service-proxy/) to see all of the supported types.
+
+#### HelloWorldServiceImpl.java implementation of our service
+```java
+package com.github.vertx.node.example;
+
+import io.vertx.core.AsyncResult;
+import io.vertx.core.Future;
+import io.vertx.core.Handler;
+
+
+public class HelloWorldServiceImpl implements HelloWorldServiceInterface {
+
+    @Override
+    public void hello(final String message, final Handler<AsyncResult<String>> resultHandler) {
+
+        resultHandler.handle(Future.succeededFuture("Hello World! " + message));
+
+    }
+
+    @Override
+    public void close() {
+
+    }
+}
+
+```
+
+
+The class `HelloWorldServiceImpl` does not have a lot of boiler plate code that you would usually expect from using the event bus. The boiler plate code is still there but it is in the generated classes, which we will show at the end. 
+
+## Register and use the HellowWorldService
+
+Next we want to register and use the `HelloWorldService` as follows.
+
+
+#### Define an address WebVerticle.java
+```java
+...
+public class WebVerticle extends AbstractVerticle {
+
+    public static final String HELLO_WORLD_SERVICE = "hello.world";
+    private HelloWorldServiceInterface helloWorldServiceInterface;
+
+```
+
+
+
+#### Create and register the implementation- WebVerticle.java
+```java
+...
+public class WebVerticle extends AbstractVerticle {
+    ...
+
+    @Override
+    public void start() {
+
+        /* Create the hello world service. */
+        final HelloWorldServiceImpl helloWorldService = new HelloWorldServiceImpl();
+        
+        /* Register the proxy implementation. */
+        ProxyHelper.registerService(HelloWorldServiceInterface.class, vertx,
+                helloWorldService, HELLO_WORLD_SERVICE);
+
+```
+
+
+
+####  Create the proxy interface - WebVerticle.java
+```java
+
+...
+public class WebVerticle extends AbstractVerticle {
+    ...
+
+    @Override
+    public void start() {
+        ...
+        /* Create the proxy interface to HelloWorldService. */
+        helloWorldServiceInterface = ProxyHelper.createProxy(HelloWorldServiceInterface.class, vertx,
+                HELLO_WORLD_SERVICE);
+
+```
+
+
+#### Register the new handler - WebVerticle.java
+```java
+
+
+public class WebVerticle extends AbstractVerticle {
+   ...
+
+    @Override
+    public void start() {
+        ...
+
+        /* Register a new handler that uses the proxy. */
+        router.route("/hello-world/*").handler(event -> handleCallToHelloWorldProxy(event.request()));
+
+
+```
+
+
+#### Open up the event bus to the event bus bridge using the address - WebVerticle.java
+```java
+...
+public class WebVerticle extends AbstractVerticle {
+    ...
+
+    @Override
+    public void start() {
+        ...
+
+        /* Allow Hello World service to be exposed to Node.js.
+         * Also add Add the new Hello World proxy. */
+        final BridgeOptions options = new BridgeOptions()
+                ...
+                .addInboundPermitted(new PermittedOptions().setAddress(HELLO_WORLD_SERVICE))
+                .addOutboundPermitted(new PermittedOptions().setAddress(HELLO_WORLD_SERVICE));
+
+```
+
+#### Call the service proxy interface from the new handler - WebVerticle.java
+```java
+...
+public class WebVerticle extends AbstractVerticle {
+    ...
+
+    /**
+     * Handle call to hello world service proxy from REST
+     * @param httpRequest httpRequest
+     */
+    private void handleCallToHelloWorldProxy(final HttpServerRequest httpRequest) {
+
+        /** Call the service proxy interface for Hello World. */
+        helloWorldServiceInterface.hello(httpRequest.getParam("msg"), response -> {
+            if (response.succeeded()) {
+                logger.debug("Successfully invoked HelloWorldService Proxy to service {}", response.result());
+                httpRequest.response().end(response.result());
+            } else {
+
+                logger.error("Can't send message to hello world service", response.cause());
+                //noinspection ThrowableResultOfMethodCallIgnored
+                httpRequest.response().setStatusCode(500).end(response.cause().getMessage());
+            }
+        });
+    }
+
+```
+
+Here is the whole class.
+
+#### WebVerticle.java
+```java
+package com.github.vertx.node.example;
+
+import io.vertx.core.AbstractVerticle;
+import io.vertx.core.AsyncResult;
+import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.ext.web.Router;
+import io.vertx.ext.web.handler.sockjs.BridgeOptions;
+import io.vertx.ext.web.handler.sockjs.PermittedOptions;
+import io.vertx.ext.web.handler.sockjs.SockJSHandler;
+import io.vertx.serviceproxy.ProxyHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * This gets started by the MainVerticle.
+ * It configures the event bus bridge and install the REST routes.
+ */
+public class WebVerticle extends AbstractVerticle {
+
+    public static final String HELLO_WORLD_SERVICE = "hello.world";
+    private final Logger logger = LoggerFactory.getLogger(WebVerticle.class);
+
+
+    private HelloWorldServiceInterface helloWorldServiceInterface;
+
+    @Override
+    public void start() {
+
+
+        /* Create the hello world service. */
+        final HelloWorldServiceImpl helloWorldService = new HelloWorldServiceImpl();
+
+        /* Register the proxy implementation. */
+        ProxyHelper.registerService(HelloWorldServiceInterface.class, vertx,
+                helloWorldService, HELLO_WORLD_SERVICE);
+
+        /* Create vertx web router. */
+        final Router router = Router.router(vertx);
+
+        /* Create the proxy interface to HelloWorldService. */
+        helloWorldServiceInterface = ProxyHelper.createProxy(HelloWorldServiceInterface.class, vertx,
+                HELLO_WORLD_SERVICE);
+
+
+        /* Install our original "REST" handler at the /hello/ uri. */
+        router.route("/hello/*").handler(event -> handleHttpRequestToHelloWorld(event.request()));
+
+        /* Register a new handler that uses the proxy. */
+        router.route("/hello-world/*").handler(event -> handleCallToHelloWorldProxy(event.request()));
+
+
+
+        /* Allow Hello World service to be exposed to Node.js.
+         * Also add Add the new Hello World proxy. */
+        final BridgeOptions options = new BridgeOptions()
+                .addInboundPermitted(
+                        new PermittedOptions().setAddress(Services.HELLO_WORLD.toString()))
+                .addInboundPermitted(new PermittedOptions().setAddress(HELLO_WORLD_SERVICE))
+                .addOutboundPermitted(new PermittedOptions().setAddress(HELLO_WORLD_SERVICE));
+
+        /* Configure bridge at this HTTP/WebSocket URI. */
+        router.route("/eventbus/*").handler(SockJSHandler.create(vertx).bridge(options));
+
+        /* Install router into vertx. */
+        vertx.createHttpServer()
+                .requestHandler(router::accept)
+                .listen(8080);
+    }
+
+    /**
+     * Handle call to hello world service proxy from REST
+     * @param httpRequest httpRequest
+     */
+    private void handleCallToHelloWorldProxy(final HttpServerRequest httpRequest) {
+
+        /** Call the service proxy interface for Hello World. */
+        helloWorldServiceInterface.hello(httpRequest.getParam("msg"), response -> {
+            if (response.succeeded()) {
+                logger.debug("Successfully invoked HelloWorldService Proxy to service {}", response.result());
+                httpRequest.response().end(response.result());
+            } else {
+
+                logger.error("Can't send message to hello world service", response.cause());
+                //noinspection ThrowableResultOfMethodCallIgnored
+                httpRequest.response().setStatusCode(500).end(response.cause().getMessage());
+            }
+        });
+    }
+
+    /** This REST endpoint if for hello.
+     *  It invokes the hello world service via the event bus.
+     * @param httpRequest HTTP request from vertx.
+     */
+    private void handleHttpRequestToHelloWorld(final HttpServerRequest httpRequest) {
+
+        /* Invoke using the event bus. */
+        vertx.eventBus().send(Services.HELLO_WORLD.toString(),
+                HelloWorldOperations.SAY_HELLO_WORLD.toString(), response -> {
+
+           /* If the response was successful, this means we were able to execute the operation on
+              the HelloWorld service.
+              Pass the results to the http request's response.
+           */
+            if (response.succeeded()) {
+                /* Send the result to the http connection. */
+                logger.debug("Successfully invoked HelloWorld service {}", response.result().body());
+                httpRequest.response().end(response.result().body().toString());
+            } else {
+                logger.error("Can't send message to hello world service", response.cause());
+                //noinspection ThrowableResultOfMethodCallIgnored
+                httpRequest.response().setStatusCode(500).end(response.cause().getMessage());
+            }
+        });
+    }
+}
+
+```
