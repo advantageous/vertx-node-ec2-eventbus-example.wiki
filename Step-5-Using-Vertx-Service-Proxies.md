@@ -1057,3 +1057,20 @@ module.exports = HelloWorldServiceInterface;
 });
 ```
 
+## Running this
+To get the Java service proxy to run, run the application.
+
+#### Run MainVerticle 
+```sh
+$ gradle clean shadowJar
+$ find . -name "*.jar"
+$ java -jar ./build/libs/vertx-1.0-SNAPSHOT-fat.jar
+```
+
+Now hit the REST end point that calls the ***HelloWorld service*** proxy through the HTTP end point.
+
+#### Hit the REST end point which calls the HelloWorldService proxy
+```sh
+$ curl http://localhost:8080/hello-world/foo?msg=Rick
+Hello World! Rick
+```
