@@ -18,7 +18,7 @@ Supported languages:
 
 ## Adding service proxy
 
-#### Add new dependencies
+#### Add new dependencies to build.gradle
 ```java
 dependencies {
     compile "io.vertx:vertx-core:3.2.0"
@@ -34,3 +34,50 @@ dependencies {
     testCompile group: 'junit', name: 'junit', version: '4.11'
 }
 ```
+
+Next we need to add the vertx proxy generation support to gradle.
+
+
+
+#### Add new sourceset for generated code to build.gradle
+
+```java
+sourceSets {
+    generated{
+        java.srcDir "${projectDir}/src/generated/java"
+    }
+}
+
+```
+
+
+#### Create new gradle task to generate Java proxy code to build.gradle
+task generateProxies(type: JavaCompile, group: 'build', description: 'Generates the Vertx proxies') {
+    source = sourceSets.main.java // input source set
+    classpath = configurations.compile //+ configurations.vertx // add processor module to classpath
+    // specify javac arguments
+    options.compilerArgs = [
+            "-proc:only",
+            "-processor", "io.vertx.codegen.CodeGenProcessor", // vertx processor here
+            "-AoutputDirectory=${projectDir}/src/main"
+    ]
+    // specify output of generated code
+    destinationDir = file("${projectDir}/src/generated/java")
+}
+
+#### Update the compileJava built-in task to call generateProxies task in build.gradle
+```java
+compileJava{
+    dependsOn(generateProxies)
+    source    += sourceSets.generated.java
+    // specify javac arguments
+    options.compilerArgs = [
+            "-Acodetrans.output=${projectDir}/src/main"
+    ]
+}
+```
+
+In the java compile we added compilerArgs which will kick off the JS code generation. 
+The `generateProxies` creates the Java classes we need for the service proxy, and 
+the `compileJava` task generates the JavaScript we need for the browser and node.js. (I think.)
+
