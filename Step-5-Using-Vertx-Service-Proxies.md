@@ -18,6 +18,19 @@ Supported languages:
 
 ## Adding service proxy
 
+#### Add new dependencies
 ```java
-compile 'io.vertx:vertx-service-proxy:3.2.0'
+dependencies {
+    compile "io.vertx:vertx-core:3.2.0"
+    compile 'ch.qos.logback:logback-core:1.1.3'
+    compile 'ch.qos.logback:logback-classic:1.1.3'
+    compile 'org.slf4j:slf4j-api:1.7.12'
+    compile 'org.jetbrains.kotlin:kotlin-stdlib:1.0.0-beta-4584'
+    compile 'io.vertx:vertx-tcp-eventbus-bridge:3.2.0'
+    compile 'io.vertx:vertx-web:3.2.0'
+    compile 'io.vertx:vertx-service-proxy:3.2.0' //NEW Vertx Proxy code
+    compile 'io.vertx:vertx-lang-js:3.2.0'       //NEW FOR JS code gen
+    compile 'io.vertx:vertx-codegen:3.2.0'       //NEW Vertx code gen
+    testCompile group: 'junit', name: 'junit', version: '4.11'
+}
 ```
