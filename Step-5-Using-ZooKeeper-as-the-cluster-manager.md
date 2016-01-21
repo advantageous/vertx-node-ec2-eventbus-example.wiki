@@ -1,6 +1,21 @@
 At some point we decided we are going to deploy to EC2/Mesos, and we will connect the Vertx nodes using ZooKeeper.
 
-I just want to validate that this works. 
+We just want to validate that this works. We will do that by starting two instances of our app and sending a broadcast message on the eventBus and making sure both nodes got the message.
+
+You can find the source for this step [here](
+https://github.com/advantageous/vertx-node-ec2-eventbus-example/tree/adding-zoo-keeper).
+
+## Installing Zookeeper
+
+#### Install Zookeeper
+```sh
+brew install zookeeper
+```
+
+#### Run ZooKeeper
+```sh
+$ zkServer start
+```
 
 To do this, we will add an extra REST end point to our example app.
 
@@ -118,3 +133,58 @@ task runShadowJar(dependsOn: shadowJar,  description: 'Runs the system executing
 }
 ```
 
+We also added a main method to `MainService` that configures the ZookeeperClusterManager so you can run this from your IDE.
+#### Running from IDE 
+```java
+fun main(args: Array<String>) {
+
+
+    val logger = LoggerFactory.getLogger(MainVerticle::class.java)
+    val zkConfig = Properties();
+    zkConfig.setProperty("hosts.zookeeper", "127.0.0.1");
+    zkConfig.setProperty("path.root", "io.vertx");
+    zkConfig.setProperty("retry.initialSleepTime", "1000");
+    zkConfig.setProperty("retry.intervalTimes", "3");
+
+    val clusterManager =  ZookeeperClusterManager(zkConfig);
+    val options =  VertxOptions().setClusterManager(clusterManager);
+
+    Vertx.clusteredVertx(options) { response ->
+        if (response.succeeded()) {
+            val vertx = response.result();
+            vertx.deployVerticle(MainVerticle())
+            logger.info("Main is deployed")
+        } else {
+            logger.error("Issue deploying main", response.cause())
+        }
+    }
+
+
+}
+
+```
+
+Later we will setup `-Dvertx.zookeeper.conf=/somepath/zookeeper.properties` so we can specify how we want to contact our Zookeeper cluster.
+
+
+#### Run this once
+```sh
+$ gradle runShadowJar 
+```
+
+
+#### Run this again in a new terminal 
+```sh
+$ gradle runShadowJar 
+```
+
+#### Run the endpoint that does the broadcast
+```sh
+$ curl http://localhost:8080/broadcast/
+```
+
+
+#### Output from both vertx instances
+```sh
+GOT HELLO BROADCAST!!!!!!!!!!!!!
+```
