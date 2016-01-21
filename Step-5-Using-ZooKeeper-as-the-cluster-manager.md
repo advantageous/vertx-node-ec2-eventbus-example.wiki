@@ -106,7 +106,7 @@ with the Zookeeper cluster manager installed.
 #### gradle.build run shadow jar file with ZookeeperClusterManager installed
 
 ```java
-task runShadowJar(dependsOn: shadowJar,  description: 'Runs the system executing the shadow jar.') << {
+task runShadowJar(dependsOn: shadowJar,  description: 'Runs the system executing the shadow jar.')  {
     def arguments = ["$buildDir/libs/$project.name-$version-fat.jar", "-cluster"]
     def jvmArguments = ["-Dvertx.cluster.managerClass=io.vertx.spi.cluster.impl.zookeeper.ZookeeperClusterManager"]
 
