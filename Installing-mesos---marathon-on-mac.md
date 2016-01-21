@@ -6,6 +6,7 @@ https://dw8zztroqvu2r.cloudfront.net/docs/getting-started/developer/brew-install
 
 https://mesosphere.github.io/marathon/docs/
 
+https://dw8zztroqvu2r.cloudfront.net/docs/tutorials/launch-docker-container-on-mesosphere/
 
 
 #### Testing with Docker.json
