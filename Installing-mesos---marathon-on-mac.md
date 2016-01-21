@@ -76,3 +76,9 @@ https://www.jfrog.com/confluence/display/RTF/Docker+Repositories
 For now just to test things out, I setup a repo in docker hub.
 
 https://hub.docker.com/r/advantageous/advantageous/
+
+Configure shell commands with this.
+
+```sh
+eval "$(docker-machine env default)"
+```
