@@ -40,5 +40,9 @@ http://localhost:8080/ui/#/apps
 
 https://docs.docker.com/v1.8/installation/mac/
 
+Install Docker Toolbox
+
+https://www.docker.com/docker-toolbox
+
 
 
