@@ -7,6 +7,7 @@ https://dw8zztroqvu2r.cloudfront.net/docs/getting-started/developer/brew-install
 https://mesosphere.github.io/marathon/docs/
 
 
+
 #### Testing with Docker.json
 ```
 {
@@ -28,3 +29,8 @@ https://mesosphere.github.io/marathon/docs/
 ```sh
  curl -X POST -H "Content-Type: application/json" http://localhost:8080/v2/apps -d@Docker.json
 ```
+
+You should see the app deployed to Marathon.
+
+http://localhost:8080/ui/#/apps
+
