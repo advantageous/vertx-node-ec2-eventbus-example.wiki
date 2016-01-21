@@ -68,3 +68,7 @@ Share images, automate workflows, and more with a free Docker Hub account:
 For more examples and ideas, visit:
  https://docs.docker.com/userguide/
 ```
+
+We plan on using artifactory to deploy docker images.
+
+https://www.jfrog.com/confluence/display/RTF/Docker+Repositories
