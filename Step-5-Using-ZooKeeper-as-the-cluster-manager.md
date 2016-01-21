@@ -9,7 +9,7 @@ https://github.com/advantageous/vertx-node-ec2-eventbus-example/tree/adding-zoo-
 
 #### Install Zookeeper
 ```sh
-brew install zookeeper
+$ brew install zookeeper
 ```
 
 #### Run ZooKeeper
@@ -22,7 +22,7 @@ To do this, we will add an extra REST end point to our example app.
 #### WebVerticle.java
 ```java
 
-
+...
 public class WebVerticle extends AbstractVerticle {
 
         /* Register a new handler to send broadcast message. */
@@ -44,7 +44,7 @@ Then we handle the event bus message in the first example that we created
 
 #### HelloWorldService.kt Kotlin
 ```java
-
+...
     private fun dispatchMessage(message: Message<Any>) {
 
         try {
@@ -166,6 +166,7 @@ fun main(args: Array<String>) {
 
 Later we will setup `-Dvertx.zookeeper.conf=/somepath/zookeeper.properties` so we can specify how we want to contact our Zookeeper cluster.
 
+## Run the example
 
 #### Run this once
 ```sh
