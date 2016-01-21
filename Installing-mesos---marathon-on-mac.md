@@ -35,3 +35,10 @@ You should see the app deployed to Marathon.
 
 http://localhost:8080/ui/#/apps
 
+
+#### Installing Docker Tools to build images on OSX
+
+https://docs.docker.com/v1.8/installation/mac/
+
+
+
