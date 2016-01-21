@@ -28,7 +28,7 @@ The `eventBus.publish` will publish a message to all connected nodes.
 Then we handle the event bus message in the first example that we created
 
 #### HelloWorldService.kt Kotlin
-```
+```java
 
     private fun dispatchMessage(message: Message<Any>) {
 
@@ -98,10 +98,14 @@ dependencies {
 
 ```
 
+
 Then we will need to write up a script that knows how to run vertx shadow jar for this project
 with the Zookeeper cluster manager installed.
 
-```
+
+#### gradle.build run shadow jar file with ZookeeperClusterManager installed
+
+```java
 task runShadowJar(dependsOn: shadowJar,  description: 'Runs the system executing the shadow jar.') << {
     def arguments = ["$buildDir/libs/$project.name-$version-fat.jar", "-cluster"]
     def jvmArguments = ["-Dvertx.cluster.managerClass=io.vertx.spi.cluster.impl.zookeeper.ZookeeperClusterManager"]
