@@ -72,3 +72,7 @@ For more examples and ideas, visit:
 We plan on using artifactory to deploy docker images.
 
 https://www.jfrog.com/confluence/display/RTF/Docker+Repositories
+
+For now just to test things out, I setup a repo in docker hub.
+
+https://hub.docker.com/r/advantageous/advantageous/
