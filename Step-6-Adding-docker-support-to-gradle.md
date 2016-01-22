@@ -29,6 +29,11 @@ $ curl http://192.168.99.100:5000/hello-world/?msg="rick"
 Hello World! rick
 ```
 
+## Setup docker on your dev box (assuming OSX, adjust accordingly)
+
+There is an installation guide to [using docker on OSX](https://docs.docker.com/v1.8/installation/mac/).
+You will need to [install the Docker Toolbox](https://www.docker.com/docker-toolbox), and run through some of the tutorial (even if you used boot2docker before as a lot has changed). Once you feel comfortable with building and deploying images for Docker come back here. 
+
 
 ## Add docker support to gradle
 
