@@ -1,6 +1,10 @@
 
 This step was done after adding zookeeper clustering, but it depends on version of the branch that predates the zookeeper cluster manager. We do this because the zookeeper support is not in the maven public repo yet, and we want the master branch build to work.
 
+The code for this is in this [branch](https://github.com/advantageous/vertx-node-ec2-eventbus-example/tree/adding-docker-support).
+
+
+
 ## Adding Docker Support Begin with the end in mind.
 
 We want to be able to launch this service via Docker as follows:
