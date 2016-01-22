@@ -102,7 +102,7 @@ The above will both create the `Dockerfile` and install docker in your local doc
 ```sh
 cat ./build/docker/Dockerfile 
 FROM vertx/vertx3-exec
-MAINTAINER Rick Hightower "richardhightower@gmail.com"
+MAINTAINER Rick Hightower "richardhightowerATgmailDOTcom"
 ADD add_1.tar /
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c"]
