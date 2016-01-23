@@ -110,4 +110,51 @@ CMD ["java -jar /opt/hello/vertx-1.0-fat.jar"]
 ```
 
 
+## Deploying to Mesos / Marathon
+
+We setup a Mesos master and two Mesos Slaves with Marathon and Zookeeper all up in our private EC2 VPC using this [guide](https://open.mesosphere.com/getting-started/install/).
+We also setup an DockerHub public organization called `advantageous`. 
+
+This should work:
+
+#### Forcing push to DockerHub
+```sh
+gradle -Ddocker.push=true clean shadowJar buildDocker
+```
+
+But instead it takes FOREVER. 
+
+
+#### Forcing push to DockerHub
+
+```sh
+gradle  clean shadowJar buildDocker
+docker push advantageous/vertx-node-eventbus-example
+```
+
+Note I changed the name of the Docker container from `vertx` to `vertx-node-eventbus-example`.
+
+#### Deploying to Mesos / Marathon Create deploy file
+```sh
+ cat VertxNodeDocker.json 
+{
+  "container": {
+    "type": "DOCKER",
+    "docker": {
+      "image": "advantageous/vertx-node-eventbus-example"
+    }
+  },
+  "id": "myimage",
+  "instances": 1,
+  "cpus": 0.5,
+  "mem": 512,
+  "uris": [],
+  "cmd": "while sleep 10; do date -u +%T; done"
+}
+```
+
+#### Use curl to deploy Docker image you stored in DockerHub to Marathon/Mesos
+```sh
+curl -X POST -H "Content-Type: application/json" http://10.0.0.148:8080/v2/apps -d@VertxNodeDocker.json
+```
 
