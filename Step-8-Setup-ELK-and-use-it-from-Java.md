@@ -34,5 +34,32 @@ sudo apt-get -y install elasticsearch
 
 Configure it.
 
-#### Configure it
+#### Configure it modify /etc/elasticsearch.yml to bind to localhost
+```
+### edit elasticsearch.yml
+network.host: localhost
+```
+
+
+Start elasticsearch.
+
+#### start elastic search.
+```sh
+$ sudo service elasticsearch restart
+```
+
+## Installing Kibana
+
+#### Grab kibana
+```sh
+## Add to source list
+echo 'deb http://packages.elastic.co/kibana/4.1/debian stable main' | sudo tee /etc/apt/sources.list.d/kibana.list
+## Update apt-get
+sudo apt-get update
+## Install it
+sudo apt-get -y install kibana
+
+```
+
+
 
