@@ -141,7 +141,7 @@ Note I changed the name of the Docker container from `vertx` to `vertx-node-even
   "container": {
     "type": "DOCKER",
     "docker": {
-      "image": "advantageous/vertx-node-eventbus-example"
+      "image": "advantageous/vertx-node-eventbus-example:1.0"
     }
   },
   "id": "myimage",
@@ -156,5 +156,80 @@ Note I changed the name of the Docker container from `vertx` to `vertx-node-even
 #### Use curl to deploy Docker image you stored in DockerHub to Marathon/Mesos
 ```sh
 curl -X POST -H "Content-Type: application/json" http://10.0.0.148:8080/v2/apps -d@VertxNodeDocker.json
+```
+
+For this we setup three Mesos instances (1 master and two slaves) in EC2 in a VPC (isolated cloud resources).
+
+The two slaves (called Agents in Mesos 1.0) point to the one master (for QA, prod you would want at least three master mesos instances) 
+
+## Slave boxes pointing to master mesos instances.
+```sh
+$ cat /etc/mesos/zk
+zk://10.0.0.148:2181/mesos
+```
+
+There are plenty of guides to show how to install Meso and Docker on Linux. 
+Follow those guides and setup your own Mesos master. 
+
+## Debugging
+Logs for Mesos are found in /var/log/mesos and /var/log/zookeeper.
+
+
+To see a list of deployments in mesos.
+
+#### List of deployments in Mesos
+
+```sh
+$ curl http://10.0.0.148:8080/v2/deployments/ | jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   317    0   317    0     0   115k      0 --:--:-- --:--:-- --:--:--  154k
+[
+  {
+    "totalSteps": 2,
+    "currentStep": 2,
+    "currentActions": [
+      {
+        "app": "/myimage",
+        "action": "ScaleApplication"
+      }
+    ],
+    "steps": [
+      [
+        {
+          "app": "/myimage",
+          "action": "StartApplication"
+        }
+      ],
+      [
+        {
+          "app": "/myimage",
+          "action": "ScaleApplication"
+        }
+      ]
+    ],
+    "affectedApps": [
+      "/myimage"
+    ],
+    "version": "2016-01-23T00:12:39.099Z",
+    "id": "176ae76a-3f3a-4c6f-a9b6-b539214a4ee9"
+  }
+]
+
+```
+
+To delete an image, you hit the mesos REST endpoint as follows:
+
+#### Delete a running image
+```sh
+$ curl -X DELETE http://10.0.0.148:8080/v2/deployments/176ae76a-3f3a-4c6f-a9b6-b539214a4ee9 | jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100    92    0    92    0     0   6028      0 --:--:-- --:--:-- --:--:--  6133
+{
+  "deploymentId": "dd370d17-3b9e-4682-a107-3b3bd018728c",
+  "version": "2016-01-25T19:45:16.584Z"
+}
+
 ```
 
