@@ -233,3 +233,39 @@ $ curl -X DELETE http://10.0.0.148:8080/v2/deployments/176ae76a-3f3a-4c6f-a9b6-b
 
 ```
 
+## Not working
+At this point, you deployed the vertx application but it is not able to run because port 8080 is already taken by Marathon. In order to get the vertx application to work, we will need to map its port 8080 with an outside port for the Marathon agent/slave box. 
+
+We can do this by following [mesos marathon docker guide](https://mesosphere.github.io/marathon/docs/native-docker.html) and crafting a deploy script. 
+
+```sh
+      "portMappings": [
+        { "containerPort": 8080, "hostPort": 0, 
+           "servicePort": 9000, "protocol": "tcp" }
+      ]
+```
+
+This goes into the `docker` area of the deploy `VertxNodeDocker.json` that we have been using.
+
+```sh
+{
+  "container": {
+    "type": "DOCKER",
+    "docker": {
+     "image": "advantageous/vertx-node-eventbus-example:1.0",
+     "network": "BRIDGE",
+     "portMappings": [
+        { "containerPort": 8080, "hostPort": 0, 
+           "servicePort": 9000, "protocol": "tcp" }
+      ]
+    }
+  },
+  "id": "vertx-node-2",
+  "instances": 1,
+  "cpus": 0.5,
+  "mem": 512,
+  "uris": []
+}
+```
+
+Undeploy the older version.
