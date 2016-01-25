@@ -220,7 +220,7 @@ $ curl http://10.0.0.148:8080/v2/deployments/ | jq .
 
 To delete an image, you hit the mesos REST endpoint as follows:
 
-#### Delete a running image
+#### Delete a deployment
 ```sh
 $ curl -X DELETE http://10.0.0.148:8080/v2/deployments/176ae76a-3f3a-4c6f-a9b6-b539214a4ee9 | jq .
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
@@ -268,7 +268,9 @@ This goes into the `docker` area of the deploy `VertxNodeDocker.json` that we ha
 }
 ```
 
-Undeploy the older version.
+Undeploy the older version. Then deploy this image. 
+
+You can ssh to slave boxes and run `docker ps` to see where it ended up.
 
 #### Hooks up fine
 ```sh
@@ -315,7 +317,7 @@ $ curl http://10.0.0.148:8080/v2/tasks/ | jq .
 }
 ```
 
-Note that the port in `ports` is the correct docker port for our HelloWorld sample.
+Note that the port in `ports` is the correct docker port for our HelloWorld sample. We can curl using this host and port. 
 
 ####Working with host
 ```
