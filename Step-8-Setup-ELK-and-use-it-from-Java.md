@@ -10,3 +10,29 @@ We are going to use:
 * Filebeat: Installed on Mesos slaves and masters so that they send their logs to Logstash
 * Logback: slf4j implementation that supports sending logs to Logstash
 
+
+## Install Java
+
+```sh
+sudo add-apt-repository -y ppa:webupd8team/java
+sudo apt-get update
+sudo apt-get -y install oracle-java8-installer
+```
+
+## Install Elasticsearch
+
+```sh
+## Add key
+wget -qO - https://packages.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
+## Add source list to apt
+echo "deb http://packages.elastic.co/elasticsearch/2.x/debian stable main" | sudo tee -a /etc/apt/sources.list.d/elasticsearch-2.x.list
+## Update apt
+sudo apt-get update
+## install elastic search
+sudo apt-get -y install elasticsearch
+```
+
+Configure it.
+
+#### Configure it
+
