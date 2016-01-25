@@ -269,3 +269,16 @@ This goes into the `docker` area of the deploy `VertxNodeDocker.json` that we ha
 ```
 
 Undeploy the older version.
+
+#### Hooks up fine
+```sh
+
+ubuntu@ip-10-0-0-188:~$ sudo docker ps
+CONTAINER ID        IMAGE                                          COMMAND                  CREATED             STATUS              PORTS                     NAMES
+04e5b69a3bf9        advantageous/vertx-node-eventbus-example:1.0   "sh -c 'java -jar /op"   7 minutes ago       Up 7 minutes        0.0.0.0:31627->8080/tcp   mesos-00481535-158b-4812-aff3-bf02d4176ef8-S0.84d6bd59-c5cc-4c56-b2d6-e30af1ea11aa
+
+ubuntu@ip-10-0-0-188:~$ curl http://10.0.0.188:31627/hello/
+HELLO WORLD FROM KOTLIN
+```
+
+We looked up the ports and then used that information to make a call into the service. 
