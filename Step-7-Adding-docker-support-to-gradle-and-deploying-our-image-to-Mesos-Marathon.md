@@ -260,7 +260,7 @@ This goes into the `docker` area of the deploy `VertxNodeDocker.json` that we ha
       ]
     }
   },
-  "id": "vertx-node-2",
+  "id": "vertx-node-eventbus-example",
   "instances": 1,
   "cpus": 0.5,
   "mem": 512,
@@ -282,3 +282,43 @@ HELLO WORLD FROM KOTLIN
 ```
 
 We looked up the ports and then used that information to make a call into the service. 
+
+To actually get this information from Marathon, we do this.
+
+#### Getting service discovery information from Marathon
+```sh
+$ curl http://10.0.0.148:8080/v2/tasks/ | jq .
+{
+  "tasks": [
+    {
+      "servicePorts": [
+        9000
+      ],
+      "appId": "/vertx-node-eventbus-example",
+      "id": "vertx-node-eventbus-example.21e8f58e-c3aa-11e5-aace-02422bec481e",
+      "host": "ip-10-0-0-188.us-west-2.compute.internal",
+      "ipAddresses": [
+        {
+          "protocol": "IPv4",
+          "ipAddress": "172.17.0.2"
+        }
+      ],
+      "ports": [
+        31627
+      ],
+      "startedAt": "2016-01-25T21:25:19.459Z",
+      "stagedAt": "2016-01-25T21:25:18.576Z",
+      "version": "2016-01-25T20:47:56.140Z",
+      "slaveId": "00481535-158b-4812-aff3-bf02d4176ef8-S0"
+    }
+  ]
+}
+```
+
+Note that the port in `ports` is the correct docker port for our HelloWorld sample.
+
+####Working with host
+```
+$ curl http://ip-10-0-0-188.us-west-2.compute.internal:31627/hello/
+HELLO WORLD FROM KOTLIN
+``` 
