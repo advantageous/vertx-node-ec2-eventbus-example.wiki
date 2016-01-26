@@ -218,3 +218,6 @@ sudo apt-get -y install logstash-forwarder
 sudo mkdir -p /etc/pki/tls/certs
 sudo cp /tmp/logstash-forwarder.crt /etc/pki/tls/certs/
 ```
+
+Modify the `/etc/logstash-forwarder.conf` to add the ELK server (10.0.0.195 for this example) so that the logstash forwarder knows where to send the logs.
+
