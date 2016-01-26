@@ -221,3 +221,33 @@ sudo cp /tmp/logstash-forwarder.crt /etc/pki/tls/certs/
 
 Modify the `/etc/logstash-forwarder.conf` to add the ELK server (10.0.0.195 for this example) so that the logstash forwarder knows where to send the logs.
 
+#### 
+```
+{
+  # The network section covers network configuration :)
+  "network": {
+    "servers": [ "10.0.0.195:5043" ],
+    "ssl ca": "/etc/pki/tls/certs/logstash-forwarder.crt",
+    "timeout": 15
+  },
+
+  # The list of files configurations
+  "files": [
+    {
+      "paths": [
+        "/var/log/syslog",
+        "/var/log/auth.log",
+        "/var/log/mesos/*",
+        "/var/log/zookeeper/*"
+       ],
+      "fields": { "type": "syslog" }
+    }
+
+```
+
+#### Then restart logstash forwarder
+```
+sudo service logstash-forwarder restart
+```
+
+You will need to do this for all four. 
