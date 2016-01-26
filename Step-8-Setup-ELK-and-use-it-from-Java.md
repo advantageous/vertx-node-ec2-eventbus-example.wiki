@@ -187,13 +187,15 @@ sudo service logstash restart
 #### Setup logging on mesos master / slave copy the forwarder cert 
 ```
 ## Copy to master
-scp -i ec2_pem.pem /etc/pki/tls/certs/logstash-forwarder.crt ubuntu@10.0.0.195:/tmp
+scp -i ec2_pem.pem /etc/pki/tls/certs/logstash-forwarder.crt ubuntu@10.0.0.148:/tmp
 ## Copy to slave 1
 scp -i ec2_pem.pem /etc/pki/tls/certs/logstash-forwarder.crt ubuntu@10.0.0.188:/tmp
 ## Copy to slave 2
 scp -i ec2_pem.pem /etc/pki/tls/certs/logstash-forwarder.crt ubuntu@10.0.0.25:/tmp
 
 ```
+
+In this example ELK is 10.0.0.195.
 
 ## Installing Logstash Forwarder on Mesos Master and Slaves
 
@@ -211,7 +213,8 @@ sudo apt-get -y install logstash-forwarder
 ```
 
 
-Now copy the Logstash server's SSL certificate into the appropriate location (/etc/pki/tls/certs):
-
+#### Move certs you copied from ELK machine to these servers.
+```sh
 sudo mkdir -p /etc/pki/tls/certs
 sudo cp /tmp/logstash-forwarder.crt /etc/pki/tls/certs/
+```
