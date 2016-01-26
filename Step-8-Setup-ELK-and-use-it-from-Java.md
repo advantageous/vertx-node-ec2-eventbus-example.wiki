@@ -61,5 +61,26 @@ sudo apt-get -y install kibana
 
 ```
 
+#### Configure Kibana
+```
+## Edit  /opt/kibana/config/kibana.yml
+# The host to bind the server to.
+host: "localhost"
 
+```
 
+#### Start Kibana
+```sh
+sudo service kibana start
+```
+
+##Setup NGINX reverse proxy
+
+```sh
+## Install Nginx and Apache2-utils:
+sudo apt-get install nginx apache2-utils
+## Create an admin user, called "logging-admin" to access web interface Enter a password at the prompt. 
+sudo htpasswd -c /etc/nginx/htpasswd.users logging-admin
+
+## Edit /etc/nginx/sites-available/default
+```
