@@ -113,3 +113,104 @@ public class HelloWorldServiceImpl implements HelloWorldServiceInterface {
 
 The source code for this step is in this [branch](https://github.com/advantageous/vertx-node-ec2-eventbus-example/tree/adding-elk-support).
 
+
+## Common commands I use to redeploy the example to mesos
+
+I edit the version of the docker deploy after I make changes in the `build.gradle` file.
+
+## Build microserivce/docker image on my dev box and soon Jenkins
+```sh
+./gradlew clean shadowJar buildDocker
+docker push advantageous/vertx-node-eventbus-example
+```
+
+After this, you will see the image on [docker hub](https://hub.docker.com/r/advantageous/vertx-node-eventbus-example/tags/).
+
+
+## Deploy from any member of Amazon VPC
+
+## Edit deploy file and add version that I want to deploy
+```
+sudo nano VertxNodeDocker.json
+```
+
+#### Deploy file to deploy new version of docker image to Mesos
+```javascript
+{
+  "id": "vertx-node-eventbus-example",
+  "instances": 1,
+  "cpus": 0.5,
+  "mem": 512,
+  "uris": [],
+  "container": {
+    "type": "DOCKER",
+    "docker": {
+      "image": "advantageous/vertx-node-eventbus-example:1.0.1.3",
+     "network": "BRIDGE",
+     "portMappings": [
+        { "containerPort": 8080, "hostPort": 0,
+           "servicePort": 9000, "protocol": "tcp" }
+      ]
+    }
+  }
+}
+
+```
+
+I use curl to remove the old copy of the app install for this microservice from mesos.
+
+#### Remove old docker container from mesos
+```sh
+curl -X DELETE http://10.0.0.148:8080/v2/apps/vertx-node-eventbus-example
+```
+
+Then I redeploy the service to mesos.
+
+#### Redeploy docker image
+```sh
+curl -X POST -H "Content-Type: application/json" http://10.0.0.148:8080/v2/apps -d@VertxNodeDocker.json | jq .
+```
+
+Then I test the microservice but first I need to know where it was deployed and what port it is using. 
+
+#### Using mesos service discovery
+```sh
+curl http://10.0.0.148:8080/v2/tasks/ | jq .
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   439    0   439    0     0  92811      0 --:--:-- --:--:-- --:--:--  107k
+{
+  "tasks": [
+    {
+      "servicePorts": [
+        9000
+      ],
+      "appId": "/vertx-node-eventbus-example",
+      "id": "vertx-node-eventbus-example.cf1d43a1-c6e5-11e5-bee9-02424e94d413",
+      "host": "ip-10-0-0-188.us-west-2.compute.internal",
+      "ipAddresses": [
+        {
+          "protocol": "IPv4",
+          "ipAddress": "172.17.0.2"
+        }
+      ],
+      "ports": [
+        31516
+      ],
+      "startedAt": "2016-01-30T00:10:10.010Z",
+      "stagedAt": "2016-01-30T00:10:02.932Z",
+      "version": "2016-01-30T00:10:02.901Z",
+      "slaveId": "71ad679f-18ef-4941-a912-69c6cd5adbd4-S1"
+    }
+  ]
+}
+
+```
+
+With the above host and port, we can now test our deploy.
+
+#### Testing our deploy
+```sh
+ curl http://10.0.0.188:31516/hello/
+HELLO WORLD FROM KOTLIN
+```
