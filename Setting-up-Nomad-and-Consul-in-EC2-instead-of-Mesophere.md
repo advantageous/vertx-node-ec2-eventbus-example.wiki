@@ -791,3 +791,6 @@ $ nomad client-config -servers
 It should be easy to deploy from artifactory.
 
 https://github.com/hashicorp/nomad/blob/master/website/source/docs/drivers/docker.html.md
+
+
+At this point, you can deploy to Nomad like you would Mesophere. 
