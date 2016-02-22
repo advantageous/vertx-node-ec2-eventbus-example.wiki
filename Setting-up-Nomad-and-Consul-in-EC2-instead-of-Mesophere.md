@@ -2,6 +2,9 @@
 
 ## Dev cluster
 
+Setting up Nomad instead of Mesophere.
+Notes on me setting up a Nomad set of servers for development in EC2.
+
 ## Server nodes for Nomad and Consul
 Three EC2 Medium (triad) machines.
 
